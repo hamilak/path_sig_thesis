@@ -1,5 +1,4 @@
-#import "template.typ": conf
-#import "diagrams.typ": levy-area, unit-grid, refine-grid, intro-grid
+#import "diagrams.typ": levy-area, unit-grid, refine-grid, intro-grid, levy-curve-area
 
 #let integersq= $ZZ^2$
 
@@ -159,7 +158,7 @@ Given the path $x^2y^3= e^(2u)e^(3v)$
 
 $ =(1+2u+2u^2)(1+3v+frac(9,2)v^2) $
 $ =(1+2u+3v+2u^2+6u v+frac(9,2)v^2) $
-$ =1+2u+3v+frac(1,2)(2u+3v)^2+frac(3,2)[u,v] $
+$ =1+2u+3v+frac(1,2)(2u+3v)^2+frac(3,2)[u,v] $ (The is exactly the signature of a path)
 #rect[
   To get the non-commutative part, take the full quadratic term from the expansion minus the commutative quadratic term
 
@@ -184,30 +183,23 @@ $ = 3 u v - 3 v u = 3[u,v] $
   [The coefficient of the non-commutative part of the quadratic part is the #underline("Levy Area"). From the example, $"Levy Area" = frac(3,2)$]
 )
 
-=== #underline("Explanation of Levy Area")
+// === #underline("Explanation of Levy Area")
 
 // == #underline("Signature of a path")
-#import "@preview/cetz:0.4.2"
 
-#import "@preview/cetz:0.4.2"
+#levy-area
 
-// === Canvas 1: Lévy Area ===
-#layout(ly =>
-  cetz.canvas(length: (1 / 5) * ly.width, {
-    import cetz.draw: *
-
-    grid((0,0), (5,5), step: 1, stroke: gray + 0.2pt)
-
-    merge-path(
-      {
-        line((0,0), (2,0), (2,3), (4,3))
-        line((4,3), (0,0))
-      },
-      fill: rgb(0, 0, 255, 50),
-      stroke: none
-    )
-
-    line((0,0), (2,0), (2,3), (4,3), stroke: blue + 1.5pt)
-    line((0,0), (4,3), stroke: (paint: red, thickness: 1pt, dash: "dashed"))
-  })
+The non-commutativity allows for order to matter, taking a step right then up $(u v)$ is different from taking a step up then right $(v u)$. The signature of a path encodes different information at different levels.
+#list(
+  [The first level is the constant 1, which says a path exists.],
+  [The second level which is the linear part describes the displacement of the path. Let $a u + b v$ be the linear part, a is the number of steps to the right and b is the number of steps upward. Here, commutativity holds because u = u],
+  [The third level which the quadratic part and where non-commutativity starts. The full quadratic term from the expansion contains both $u v$ and $v u$ as separate objects, because in the non-commutative ring, order is remembered. To bring out what is new at this level, we subtract the commutative part $Q_"comm" = (a u + b v)^2 / 2$, which is already determined by the endpoint alone. What remains after this subtraction is the non-commutative part:
+  $ Q_"full" - Q_"comm" = c[u, v] = c(u v - v u) $]
 )
+
+The coefficient $c$ of $[u, v]$ is the Lévy Area. To see exactly why, we can see that
+
+$u v$ means horizontal then vertical — moving up at position $t$ sweeps $t$ units of area to its left, above the diagonal.
+
+$v u$ means vertical then horizontal — moving right at height $s$ sweeps $s$ units of area below it, below the diagonal.
+#levy-curve-area

@@ -38,6 +38,21 @@
   })
 )
 
+#let levy-curve-area = layout(ly =>
+  cetz.canvas(length: (1 / 10) * ly.width, {
+    import cetz.draw: *
+
+    grid((0,0), (10,4), stroke: gray + 0.2pt)
+
+    catmull(
+      (0,0), (2,2.5), (4,1), (6,3), (8,2), (10,4),
+      stroke: red + 1.5pt
+    )
+
+    line((0,0), (10,4), stroke: blue)
+  })
+)
+
 #let unit-grid = layout(ly =>
   cetz.canvas(length: (1 / 10) * ly.width, {
     import cetz.draw: *
