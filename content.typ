@@ -76,8 +76,8 @@ Writing $x$ and $y$ in a general case as $x=e^u$, $y=e^v$, $x=(e^u)^(1/n)$. Now,
 
 #rect[
   Recall: Taylor's expansion of f(x) at a:
-  $ f(x) = sum_(n=0)^infinity frac(f^(n)(a), n!)(x-a)^n $
-  $ e^u = sum_(n=0)^infinity frac(1,n!)u^n $
+  $ f(x) = sum_(n=0)^infinity  frac(f^(n)(a), n!)(x-a)^n $
+  $ e^u = sum_(n=0)^infinity  frac(1,n!)u^n $
 
 $(m,n) |-> x^m, y^n |-> exp(m n+n v)$
 ]
@@ -99,11 +99,11 @@ $x: RR^2 -> RR^2 ; (t,s) |-> (t+1, s)$\
 $y: RR^2 -> RR^2 ; (t,s) |-> (t, s+1)$
 
   You can get the translation by taking the derivative.\
-  $e^(k partial_t) = sum_(n=0)^infinity frac(k^n, n!)(partial_t)^n$\
+  $e^(k partial_t) = sum_(n=0)^infinity  frac(k^n, n!)(partial_t)^n$\
 
-  $e^(k partial_t)(f(t)) = sum_(n=0)^infinity frac(k^n, n!)(partial_t)^n (f(t))$\
+  $e^(k partial_t)(f(t)) = sum_(n=0)^infinity  frac(k^n, n!)(partial_t)^n (f(t))$\
 
-  $= sum_(n=0)^infinity frac(f^n (t), n!)k^n = f(t+k)$
+  $= sum_(n=0)^infinity  frac(f^n (t), n!)k^n = f(t+k)$
 
 $integersq -> RR^2 -> R[ |u,v| ]; (a,b) |-> exp(a u + b v)$
 
@@ -255,19 +255,19 @@ with $vec(y)(t) in RR^n$ and $A(t) in "Mat"(n times n)$.
 If $A$ is constant, $vec(y)(t) = exp(t A) vec(c)$ solves the equation for initial data $vec(c)$.
 
 If $A$ depends on time, one might try $vec(y)(t) = exp(B(t)) vec(c)$ where $B(t) = integral_0^t A(s) dif s$, so $B'(t) = A(t)$. Then
-$ exp(B(t)) vec(c) = sum_(n=0)^infinity frac(1, n!) B(t)^n vec(c) . $
+$ exp(B(t)) vec(c) = sum_(n=0)^infinity  frac(1, n!) B(t)^n vec(c) . $
 
 For a matrix power, order in the product matters unless matrices commute. By the product rule,
 $ frac(d, d t) B(t)^n
   = frac(d B, d t) B^(n-1) + B frac(d B, d t) B^(n-2) + dots + B^(n-1) frac(d B, d t)
   = A B^(n-1) + B A B^(n-2) + dots + B^(n-1) A . $
 So
-$ frac(d, d t) sum_(n=0)^infinity frac(1, n!) B(t)^n vec(c)
-  = sum_(n=1)^infinity frac(1, n!) (A B^(n-1) + dots + B^(n-1) A) vec(c) , $
+$ frac(d, d t) sum_(n=0)^infinity  frac(1, n!) B(t)^n vec(c)
+  = sum_(n=1)^infinity  frac(1, n!) (A B^(n-1) + dots + B^(n-1) A) vec(c) , $
 which is not equal to $A(t) vec(y)(t)$ in general. Equality holds if the coefficients commute at all times,
 $ A(t_1) A(t_2) = A(t_2) A(t_1) quad forall t_1, t_2 , $
 in which case the sum collapses to
-$ sum_(n=1)^infinity frac(n, n!) A B^(n-1) = A sum_(m=0)^infinity frac(1, m!) B^m = A exp(B(t)) , $
+$ sum_(n=1)^infinity  frac(n, n!) A B^(n-1) = A sum_(m=0)^infinity  frac(1, m!) B^m = A exp(B(t)) , $
 so $vec(y)(t) = exp(B(t)) vec(c)$ is then a solution.
 
 Otherwise $exp(B(t)) vec(c)$ does not solve the ODE because it ignores #underline("time ordering"): for example
@@ -304,18 +304,18 @@ $ cal(T)_("exp")(A)(t)
   + integral_(t > s_1 > 0) A(s_1) dif s_1
   + integral_(t > s_1 > s_2 > 0) A(s_1) A(s_2) dif s_2 dif s_1
   + dots
-  = "id" + sum_(n=1)^infinity integral_(t > s_1 > dots > s_n > 0) A(s_1) dots A(s_n) dif s_n dots dif s_1 . $
+  = "id" + sum_(n=1)^infinity  integral_(t > s_1 > dots > s_n > 0) A(s_1) dots A(s_n) dif s_n dots dif s_1 . $
 
 Define $T_n(A)(t)$ to be the $n$-th iterated-integral term in the sum. Then
 $ T_n(A)(t) = integral_0^t dif s_1 , A(s_1) , T_(n-1)(A)(s_1) quad (n >= 1) . $
 These are #underline("iterated integrals") in the sense of K.~T.~Chen.
 
-If $T(t) = sum_(n=0)^infinity T_n(t)$ with $T_0 = "id"$, then $frac(d, d t) T_n(t) = A(t) T_(n-1)(t)$ by differentiating the outer integral, hence
-$ frac(d, d t) T(t) = sum_(n=1)^infinity A(t) T_(n-1)(t) = A(t) sum_(m=0)^infinity T_m(t) = A(t) T(t) , $
+If $T(t) = sum_(n=0)^infinity  T_n(t)$ with $T_0 = "id"$, then $frac(d, d t) T_n(t) = A(t) T_(n-1)(t)$ by differentiating the outer integral, hence
+$ frac(d, d t) T(t) = sum_(n=1)^infinity  A(t) T_(n-1)(t) = A(t) sum_(m=0)^infinity  T_m(t) = A(t) T(t) , $
 so the series solves $T' = A T$.
 
 For a constant seed vector $vec(c)$, the Picard limit is
-$ [ "id" + sum_(n=1)^infinity integral_(0 < s_n < dots < s_1 < t) A(s_1) dots A(s_n) dif s_n dots dif s_1 ] vec(c) . $
+$ [ "id" + sum_(n=1)^infinity  integral_(0 < s_n < dots < s_1 < t) A(s_1) dots A(s_n) dif s_n dots dif s_1 ] vec(c) . $
 
 If $R$ is the Picard operator $R(vec(y))(t) = vec(y)_0 + integral_0^t A(s) vec(y)(s) dif s$ and $R$ is continuous, and $hat(vec(y))(t) := lim_(n -> infinity) R^n(vec(c))$ exists, then
 $ R(hat(vec(y))) = R(lim_(n -> infinity) R^n(vec(c))) = lim_(n -> infinity) R^(n+1)(vec(c)) = hat(vec(y)) , $
@@ -369,8 +369,8 @@ Necessarily $P(t, s) P(s, r) = P(t, r)$ (cocycle / homomorphism law). If $g_a$ i
 #underline("Proof"): $P(t,s)P(s,r)=P(t,r)$. Set $g_1(t) = P(t,s)P(s,r)$ and $g_2(t) = P(t,r)$. Both solve $frac(d g_i, d t) = A(t) g_i$, and $g_1(s) = P(s,s)P(s,r) = P(s,r) = g_2(s)$, so $g_1 = g_2$ by uniqueness for linear ODEs.
 
 Solving $vec(y)' = A vec(y)$ produces a homomorphism $P: "Pair"(RR) -> G L(n)$. One can package this as operators
-$ cal(I): C^infinity(RR, "Mat"(n)) -> "Hom"("Pair"(RR), G L(n)) , quad
-   cal(D): "Hom"("Pair"(RR), G L(n)) -> C^infinity(RR, "Mat"(n)) $
+$ cal(I): C^infinity (RR, "Mat"(n)) -> "Hom"("Pair"(RR), G L(n)) , quad
+   cal(D): "Hom"("Pair"(RR), G L(n)) -> C^infinity (RR, "Mat"(n)) $
 with $cal(D)(phi)(t) = frac(partial, partial t) phi(t, a)$ for fixed $a$ (or the infinitesimal generator of $t mapsto phi(t, s)$), and $cal(I)$ built from parallel transport. One checks $cal(I) compose cal(D) = "id"$ and $cal(D) compose cal(I) = "id"$ in the appropriate categories (on suitably nondegenerate / smooth data).
 
 === Groupoids
@@ -416,7 +416,7 @@ The ODE section above solved $vec(y)' = A(t) vec(y)$ along a single time paramet
 Think of a vector field as an arrow attached to each point of space. To act on a scalar function we only need its directional derivative.
 
 Smooth functions on $RR^k$:
-$ C^infinity(RR^k) = { f : RR^k -> RR } . $
+$ C^infinity (RR^k) = { f : RR^k -> RR } . $
 
 Vector fields on $RR^k$:
 $ frak(X)(RR^k) = { a_1(x) partial_(x_1) + dots + a_k(x) partial_(x_k) } . $
@@ -425,12 +425,12 @@ A vector field assigns to every point a tangent vector:
 $ X : RR^k -> RR^k . $
 The domain $RR^k$ means points; the codomain $RR^k$ means tangent directions. So at $(x,y)$ the field might be $(a(x,y), b(x,y))$ a concrete direction, not an operator symbol alone.
 
-We differentiate along a vector field: $X(f)$ is the rate of change of $f$ as you move in the direction $X$ points. For $f in C^infinity(RR^k)$,
+We differentiate along a vector field: $X(f)$ is the rate of change of $f$ as you move in the direction $X$ points. For $f in C^infinity (RR^k)$,
 $ X(f) = (frac(partial f, partial x_1), dots, frac(partial f, partial x_k)) dot (a_1, dots, a_k) $
 $ = a_1 frac(partial f, partial x_1) + dots + a_k frac(partial f, partial x_k) . $
 
-So $frak(X)(RR^k)$ is a module over $C^infinity(RR^k)$ with basis $partial_(x_1), dots, partial_(x_k)$:
-$ frak(X)(RR^k) = C^infinity(RR^k) partial_(x_1) plus.o dots plus.o C^infinity(RR^k) partial_(x_k) . $
+So $frak(X)(RR^k)$ is a module over $C^infinity (RR^k)$ with basis $partial_(x_1), dots, partial_(x_k)$:
+$ frak(X)(RR^k) = C^infinity (RR^k) partial_(x_1) plus.o dots plus.o C^infinity (RR^k) partial_(x_k) . $
 
 The map $(V, f) mapsto V(f)$ satisfies:
 #list(
@@ -483,7 +483,7 @@ $ phi_s(phi_t(x, y)) = phi_(t+s)(x, y) . $
 Vector fields act as generators: $RR$ acts on $RR^k$ by flowing for time $t$.
 
 Do not confuse the two notions. A #underline("vector field") is defined on all of $RR^k$: applying it to $f$ gives another function, $X(f)$. A #underline("tangent vector") at a single point $p$ is a one-time direction; it only records how $f$ changes along a curve through $p$, and the result is a number:
-$ T_p X times C^infinity(X) -> RR , quad v(f) = frac(d, d t)|_(t=0) f(gamma(t)) . $
+$ T_p X times C^infinity (X) -> RR , quad v(f) = frac(d, d t)|_(t=0) f(gamma(t)) . $
 
 === Aside: differentiating sections
 
@@ -518,9 +518,9 @@ The operator $nabla$ below packages the same idea using differential forms inste
 
 === One-forms and duality
 
-A vector field is an operator on functions: $X mapsto X(f) in C^infinity(RR^m)$. A one-form is the dual kind of object: it takes a vector field and returns a function. Writing $chevron.l alpha, X chevron.r$ for this pairing, the output is always in $C^infinity(RR^m)$.
+A vector field is an operator on functions: $X mapsto X(f) in C^infinity (RR^m)$. A one-form is the dual kind of object: it takes a vector field and returns a function. Writing $chevron.l alpha, X chevron.r$ for this pairing, the output is always in $C^infinity (RR^m)$.
 
-$ Omega^1(RR^m) = "Hom"_(C^infinity)(frak(X)(RR^m), C^infinity(RR^m)) . $
+$ Omega^1(RR^m) = "Hom"_(C^infinity )(frak(X)(RR^m), C^infinity (RR^m)) . $
 
 Dual basis $d x^1, dots, d x^m$:
 $ chevron.l d x^i, partial_(x_j) chevron.r = delta_(i j) . $
@@ -531,7 +531,7 @@ $ alpha = sum_i alpha_i d x^i . $
 Pairing:
 $ chevron.l alpha, X chevron.r = alpha(X) . $
 
-For $f in C^infinity(RR^m)$,
+For $f in C^infinity  (RR^m)$,
 $ d f = sum_i frac(partial f, partial x_i) d x^i , $
 and
 $ chevron.l d f, X chevron.r = X(f) . $
@@ -541,7 +541,7 @@ So the differential $d f$ is the one-form that encodes all directional derivativ
 
 Higher-degree forms measure “signed volume” in several directions. The exterior derivative $d$ is the only natural way to differentiate a form while increasing degree.
 
-$ d : Omega^r(RR^m) -> Omega^(r+1)(RR^m) $
+$ d : Omega^r (RR^m) -> Omega^(r+1)(RR^m) $
 
 #list(
   [$d(alpha + beta) = d alpha + d beta$,],
@@ -559,7 +559,7 @@ $ d x^i d x^j = - d x^j d x^i , quad d x^i d x^i = 0 . $
 
 Basis of $Omega^r(RR^m)$: $d x^(i_1) dots d x^(i_r)$ with $i_1 < dots < i_r$.
 
-$ dim Omega^r(RR^m) = binom(m, r) . $
+$ dim Omega^r (RR^m) = binom(m, r) . $
 
 === The $RR^3$ vector-calculus picture
 
@@ -568,7 +568,7 @@ In three dimensions we can draw arrows and regions, so the abstract spaces $Omeg
 In $RR^3$, use
 $ Omega^1(RR^3) equiv frak(X)(RR^3) , $
 $ Omega^2(RR^3) equiv frak(X)(RR^3) , $
-$ Omega^3(RR^3) equiv C^infinity(RR^3) . $
+$ Omega^3(RR^3) equiv C^infinity  (RR^3) . $
 
 Basis identifications:
 #list(
@@ -578,21 +578,20 @@ Basis identifications:
 )
 
 Under this identification, $d$ is grad, curl, div:
-$ C^infinity(RR^3) ->^"grad" frak(X)(RR^3) ->^"curl" frak(X)(RR^3) ->^"div" C^infinity(RR^3) . $
+$ C^infinity (RR^3) ->^"grad" frak(X)(RR^3) ->^"curl" frak(X)(RR^3) ->^"div" C^infinity (RR^3) . $
 
 So
 $ "curl"("grad" f) = 0 , quad "div"("curl" V) = 0 . $
-These are not new theorems — they are the statement $d^2 = 0$ in coordinates.
 
 === Pullback and integration
 
 Change of variables in integration is really “pull the form back, then integrate in the new coordinates.”
 
 For smooth $F : U -> V$,
-$ F^* : Omega^bullet(V) -> Omega^bullet(U) . $
+$ F^* : Omega^bullet (V) -> Omega^bullet (U) . $
 
 #list(
-  [$F^* : Omega^i(V) -> Omega^i(U)$ (preserves degree),],
+  [$F^* : Omega^i (V) -> Omega^i (U)$ (preserves degree),],
   [$F^*(alpha_1 + alpha_2) = F^* alpha_1 + F^* alpha_2$,],
   [$F^*(alpha beta) = F^* alpha F^* beta$,],
   [$d(F^* alpha) = F^*(d alpha)$,],
@@ -625,7 +624,7 @@ $ nabla = d - alpha . $
 So $nabla$ is “exterior derivative, minus a correction that depends on the section itself.”
 
 Total derivative on a section $vec(y)$:
-$ nabla : C^infinity(RR^n, RR^k) -> Omega^1(RR^n) times RR^k , quad vec(y) mapsto nabla vec(y) . $
+$ nabla : C^infinity (RR^n, RR^k) -> Omega^1(RR^n) times RR^k , quad vec(y) mapsto nabla vec(y) . $
 
 $ nabla vec(y) = d vec(y) - sum_i A_i d x^i vec(y) . $
 
@@ -646,9 +645,9 @@ The term $X(vec(y))$ is the naive directional derivative; the subtracted term is
 
 We now write the flatness condition $nabla vec(y) = 0$ in coordinates. This is a coupled system: each partial of each component of $vec(y)$ is determined by the values of all components.
 
-$ vec(y) in C^infinity(RR^n, RR^k) $ — smooth maps $RR^n -> RR^k$.
+$ vec(y) in C^infinity  (RR^n, RR^k) $ — smooth maps $RR^n -> RR^k$.
 
-Input: $A_1, dots, A_n in C^infinity(RR^n, M_(k times k))$.
+Input: $A_1, dots, A_n in C^infinity (RR^n, M_(k times k))$.
 
 $ nabla vec(y) = 0 $
 $ <=> $
@@ -675,7 +674,7 @@ Choose $alpha = sum_i A_i d x^i$.
 $ nabla = d - alpha . $
 
 Integrate along paths to get
-$ P : C^infinity([0, 1], RR^n) -> G L(k) . $
+$ P : C^infinity  ([0, 1], RR^n) -> G L(k) . $
 
 #list(
   [(i) $P$ is parametrization independent,],
@@ -695,13 +694,13 @@ Along the path, the ODE is one-dimensional in parameter $t$; the matrices $A_i$ 
 
 Two paths may look different as functions $[0,1] -> RR^n$ but carry the same parallel transport. We quotient out the differences that $P$ cannot see.
 
-Put an equivalence relation on $C^infinity([0, 1], RR^n)$ generated by:
+Put an equivalence relation on $C^ infinity([0, 1], RR^n)$ generated by:
 #enum(
   [change of parametrization — consider only the image of the path,],
   [cancellation of backtracks — e.g. if $p = lambda star eta star eta^(-1) star gamma$ then $p ~ lambda star gamma$.]
 )
 
-$ pi_1^("thin")(RR^n) = C^infinity([0, 1], RR^n) slash tilde . $
+$ pi_1^("thin")(RR^n) = C^infinity ([0, 1], RR^n) slash tilde . $
 
 #underline("Thm.") $pi_1^("thin")(RR^n) arrow.double RR^n$ is a groupoid.
 
@@ -765,18 +764,24 @@ Conversely, if we find the system of isomorphisms, we get the constant sections.
 
 From the trivial vector bundle, the canonical system of isomorphisms is the identity, which gives $D_X(vec(y)) = X(vec(y))$ when $D_X = 0$ — ordinary directional derivatives, with no connection correction.
 
-The signature of a path (below) is exactly the parallel transport of a connection built from non-commuting symbols $z_i$, so the grid story at the start of these notes and the differential-geometry story here are the same construction in two languages.
-
+The signature of a path (below) is exactly the parallel transport of a connection built from non-commuting symbols $z_i$.
 
 == Signature
-Fix non-commuting symbols $z_1, dots, z_n$. For a $C^1$ path $gamma: [0, 1] -> RR^n$ with coordinates $gamma = (gamma_1, dots, gamma_n)$, the signature is
-$ S(gamma) = sum_(k=0)^infinity sum_(i_1, dots, i_k)
-  ( integral_(0 <= s_1 <= dots <= s_k <= 1)
-  gamma_(i_1)^'(s_1) dots gamma_(i_k)^'(s_k)
-  dif s_1 dots dif s_k )
-  z_(i_1) dots z_(i_k) in RR<<z_1, dots, z_n>> . $
 
-Equivalently, if $alpha = sum_i z_i d x^i$ and $nabla = d - alpha$, then $S(gamma)$ is the parallel transport of $nabla$ along $gamma$.
+Fix non-commuting symbols $z_1, dots, z_n$ and the matrix-valued one-form
+$ alpha = sum_(i=1)^n z_i d x^i . $
+
+For a $C^1$ path $gamma : [0, 1] -> RR^n$, the #underline("signature") of $gamma$ is the parallel transport of $gamma$ along the connection $nabla = d - alpha$.
+
+Write $S(gamma)$ as a sum over words in the non-commutative polynomial ring:
+$ S(gamma) = sum_w S_w(gamma) , w in RR<<z_1, dots, z_n>> , $
+where each coefficient $S_w (gamma)$ is a real number and $w$ runs over words $z_(i_1) dots z_(i_k)$.
+
+The level-$k$ coefficients are the iterated integrals
+$ S_(i_1, dots, i_k)(gamma)
+  = integral_(0 <= s_1 <= dots <= s_k <= 1)
+  gamma_(i_k)^' (s_k) dots gamma_(i_1)^' (s_1)
+  dif s_1 dots dif s_k . $
 
 === Basic properties
 #list(
@@ -791,7 +796,7 @@ $ S: pi_1^("thin")(RR^n) -> RR<<z_1, dots, z_n>> . $
 
 === First levels
 The first nontrivial level is displacement:
-$ S^1(gamma) = integral_0^1 gamma^'(s) dif s = gamma(1) - gamma(0) . $
+$ S^1(gamma) = integral_0^1 gamma^' (s) dif s = gamma(1) - gamma(0) . $
 
 The second level records ordered area information (Levy area in 2D through the antisymmetric part).
 
