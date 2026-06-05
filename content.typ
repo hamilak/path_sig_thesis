@@ -407,8 +407,6 @@ On the line, every linear system is gauge trivial: choose $g$ solving $g' = A g$
 $ g(b)^(-1) Psi(b, a) g(a) = Psi(b, 0)^(-1) Psi(b, a) Psi(a, 0) = "id" , $
 so $Phi_0$ and $Psi$ are gauge-related.
 
-#highlight("For periodic $A$ on the circle, monodromy enters: if $A(t+1) = A(t)$, then $P(t+1, s+1) = P(t, s)$ on the periodic pair groupoid $P_per(RR)$. A theorem recorded in the notes: two periodic systems on the circle are gauge equivalent if and only if their monodromy matrices $M(A) = Phi(1, 0)$ and $M(B) = Psi(1, 0)$ are conjugate; a gauge change can be built from transports, e.g. $g(t) = Phi(t, 0) g Psi(0, t)$ with $g$ intertwining the monodromies.")
-
 == Connections, PDEs and vector fields
 
 The ODE section above solved $vec(y)' = A(t) vec(y)$ along a single time parameter. We now move to several variables: how to differentiate vector-valued data on $RR^n$, how that becomes a system of PDEs, and how solutions are encoded by parallel transport along paths. Vector calculus in the plane is the model; everything below is written for $RR^k$.
@@ -800,3 +798,13 @@ The second level records ordered area information (Levy area in 2D through the a
 For a straight-line path $gamma(t) = gamma(0) + t v$ with $v = sum_i v_i e_i$,
 $ S(gamma) = exp(sum_i v_i z_i) , $
 so signatures contain the exponential model as a special case.
+
+=== Tensor algebra
+$ RR<<z_1, dots, z_n>> $ is the completion of the free associative algebra on $z_i$. The product is concatenation of words. The shuffle product is a different commutative product on the same vector space, defined by interleaving words in all possible ways while preserving the order of letters within each word. 
+=== Shuffle Product
+
+=== Shuffle Product Identity
+
+=== Chen's identity
+
+=== Log signature
