@@ -775,13 +775,35 @@ For a $C^1$ path $gamma : [0, 1] -> RR^n$, the #underline("signature") of $gamma
 
 Write $S(gamma)$ as a sum over words in the non-commutative polynomial ring:
 $ S(gamma) = sum_w S_w(gamma) , w in RR<<z_1, dots, z_n>> , $
-where each coefficient $S_w (gamma)$ is a real number and $w$ runs over words $z_(i_1) dots z_(i_k)$.
+where each coefficient $S_w (gamma)$ is a real number and $w$ runs over words $z^(i_1) dots z^(i_k)$.
 
 The level-$k$ coefficients are the iterated integrals
-$ S_(i_1, dots, i_k)(gamma)
+$ S^(i_1, dots, i_k)(gamma)
   = integral_(0 <= s_1 <= dots <= s_k <= 1)
   gamma_(i_k)^' (s_k) dots gamma_(i_1)^' (s_1)
   dif s_1 dots dif s_k . $
+
+So
+$ S(gamma) = 1 + sum_(k=1)^infinity sum_(i_1, dots, i_k) S^(i_1, dots, i_k)(gamma) , z^(i_1) dots z^(i_k) . $
+
+=== A primer: iterated integrals
+
+A path $X : [a, b] -> RR^d$ has components $X_t = (X_t^1, dots, X_t^d)$.
+
+The first signature level is the increment:
+$ S(X)_(a, t)^i = integral_a^t d X_s^i = X_t^i - X_a^i . $
+
+Higher levels are iterated integrals on the simplex $a < t_1 < dots < t_k < t$:
+$ S(X)_(a, t)^(i_1, dots, i_k) = integral_(a < t_1 < dots < t_k < t) d X_(t_1)^(i_1) dots d X_(t_k)^(i_k) . $
+
+Equivalently, build by recursion:
+$ S(X)_(a, t)^(I, i) = integral_a^t S(X)_(a, s)^I d X_s^i . $
+
+The signature $S(X)_(a, b)$ is the collection
+$ (1, S^1, dots, S^d, S^(1, 1), dots, S^(i_1, dots, i_k), dots) . $
+
+*Example.* For $X_t = (3+t, (3+t)^2)$ on $[0, 5]$,
+$ S^1_(0, 5) = 5 , quad S^2_(0, 5) = 55 , quad S^(1, 1)_(0, 5) = 25/2 . $
 
 === Basic properties
 #list(
@@ -804,12 +826,151 @@ For a straight-line path $gamma(t) = gamma(0) + t v$ with $v = sum_i v_i e_i$,
 $ S(gamma) = exp(sum_i v_i z_i) , $
 so signatures contain the exponential model as a special case.
 
-=== Tensor algebra
-$ RR<<z_1, dots, z_n>> $ is the completion of the free associative algebra on $z_i$. The product is concatenation of words. The shuffle product is a different commutative product on the same vector space, defined by interleaving words in all possible ways while preserving the order of letters within each word. 
-=== Shuffle Product
-
-=== Shuffle Product Identity
+At level $2$ in $RR^2$, split the quadratic part into symmetric and antisymmetric pieces:
+$ S^(i, j) = frac(1, 2)(S^(i, j) + S^(j, i)) + frac(1, 2)(S^(i, j) - S^(j, i)) . $
+The antisymmetric part is the #underline("Levy area"); there are $binom(d, 2)$ such areas in $RR^d$.
 
 === Chen's identity
 
+#underline("Thm (Chen).") $S$ is injective on $pi_1^("thin")(RR^n)$ modulo translation: the signature of a path determines the path up to reparametrization, backtracking cancellation, and translation.
+
+Equivalently, $S(gamma_1 star gamma_2) = S(gamma_1) S(gamma_2)$ and the kernel is trivial on reduced paths.
+
+=== Controlled differential equations
+
+A controlled differential equation has the form
+$ d Y_t = V(Y_t) d X_t , quad Y_a = y , $
+with driving path $X_t$ and vector fields $V_i$.
+
+Picard iteration gives
+$ Y_t^0 = y , quad Y_t^n = y + sum_(i=1)^d integral_a^t V_i(Y_s^(n-1)) d X_s^i . $
+
+Expanding,
+$ Y_t = y + sum_(k=1)^infinity sum_(i_1, dots, i_k) V_(i_k)(dots V_(i_1)(y) dots) integral_(a < t_1 < dots < t_k < t) d X_(t_1)^(i_1) dots d X_(t_k)^(i_k) . $
+
+So $X_t$ is the input path, $Y_t$ is the system response, and the iterated integrals in the signature are the universal coefficients. If two paths have the same signature, they drive the same response:
+$ S(X)_(a, t) = S(tilde(X))_(a, t) quad => quad Y_t = tilde(Y)_t . $
+
+=== Tensor algebra
+
+Let $V$ be spanned by $z_1, dots, z_d$.
+
+$ T(V) = plus.big_(k=0)^infinity V^(times.o k) = RR chevron.l z_1, dots, z_d chevron.r $
+with non-commutative multiplication (concatenation of words).
+
+The completion is formal power series:
+$ overline(T(V)) = RR<<z_1, dots, z_d>> . $
+
+Dual space: $(T(V))^* = T(V^*)$. A word $Z_I = z^(i_1) dots z^(i_k)$ pairs with its dual basis element $X_I$ by
+$ chevron.l Z_I, X_J chevron.r = delta_(I, J) . $
+
+Extracting a signature component is a linear functional:
+$ S^I(gamma) = chevron.l S(gamma), X_I chevron.r = chevron.l sum_J S^J(gamma) Z_J, X_I chevron.r . $
+
+Schematically, a path in $V$ maps under Sig to $overline(T(V))$, and pairing with $X_I$ extracts the real coefficient $S^I(gamma)$.
+
+=== Shuffle product
+
+On the dual space $T(V^*)$, define the #underline("shuffle product") by interleaving words while preserving the internal order of each factor. Write $p op("shuf") q$ for the shuffle of $p$ and $q$.
+
+*Example in $RR^2$:*
+$ z_1 op("shuf") z_1 = 2 z^(1, 1) , quad z_1 op("shuf") z_2 = z^(1, 2) + z^(2, 1) . $
+
+The shuffle algebra $(T(V^*), op("shuf"))$ is dual to the coproduct on $T(V)$:
+$ Delta : T(V) -> T(V) times.o T(V) , quad Delta(Z_I) = sum_(J plus L = I) Z_J times.o Z_L . $
+
+Pairing gives
+$ chevron.l p op("shuf") q, s chevron.r = chevron.l p times.o q, Delta(s) chevron.r . $
+
+So multiplying functions on paths corresponds to shuffling their coordinate functionals.
+
+=== Shuffle product identity
+
+For multi-indices $I$ and $J$, let $op("shuf")(I, J)$ denote the set of shuffles of $I$ and $J$ — all ways to interleave the two index sequences while keeping each sequence in order.
+
+#underline("Shuffle product identity.")
+$ S^I(gamma) S^J(gamma) = sum_(K in op("shuf")(I, J)) S^K(gamma) . $
+
+Equivalently on words,
+$ X_I op("shuf") X_J = sum_(K in op("shuf")(I, J)) X_K . $
+
+So $S^I$ is a function on paths, and multiplying two signature functionals shuffles their indices.
+
+*Example 1.* $S^1 = 5$ and $S^2 = 55$:
+$ S^1 S^2 = 5 dot 55 = 275 = S^(1, 2) + S^(2, 1) . $
+
+*Example 2.* One coordinate against itself:
+$ z_1 op("shuf") z_1 = 2 z^(1, 1) quad => quad S^1(gamma) S^1(gamma) = 2 S^(1, 1)(gamma) . $
+
+For the first coordinate increment $Delta X^1 = gamma^1(1) - gamma^1(0)$,
+$ S^(1, 1)(gamma) = frac((Delta X^1)^2, 2) . $
+
+*Example 3.* From the primer path $X_t = (t, 6t + t^2)$ on $[0, 5]$:
+$ S^1 = 5 , quad S^2 = 55 , quad S^(1, 2) = 475/3 , quad S^(2, 1) = 350/3 , $
+and $S^1 S^2 = 275 = S^(1, 2) + S^(2, 1)$ checks.
+
+Also $S^2 S^2 = 55^2 = 3025 = 2 S^(2, 2)(gamma)$, since $op("shuf")((2), (2))$ has one word with coefficient $2$.
+
+*Proof sketch.* $S(gamma)$ is #underline("group-like"): $Delta(S(gamma)) = S(gamma) times.o S(gamma)$. Then
+$ S^I(gamma) S^J(gamma) = chevron.l X_I times.o X_J, S(gamma) times.o S(gamma) chevron.r $
+$ = chevron.l X_I times.o X_J, Delta(S(gamma)) chevron.r $
+$ = chevron.l X_I op("shuf") X_J, S(gamma) chevron.r $
+$ = sum_(K in op("shuf")(I, J)) S^K(gamma) . $
+
+#rect[
+  The map $S^dot$ from the shuffle algebra $(T(V^*), op("shuf"))$ to functions on paths is a #underline("homomorphism"):
+  $ S^dot (X_I op("shuf") X_J) = S^I(gamma) S^J(gamma) = sum_(K in op("shuf")(I, J)) S^K(gamma) = S^dot (sum_(K in op("shuf")(I, J)) X_K) . $
+  Shuffling words turns into multiplying their signature functionals.
+]
+
+=== Group-like and primitive elements
+
+In $overline(T(V))$:
+
+#list(
+  [*Primitive* $L(V)$: $Delta(p) = p times.o 1 + 1 times.o p$. These are Lie polynomials — commutators $[a, b] = a b - b a$ satisfy the Jacobi identity.],
+  [*Group-like* $G(V)$: $Delta(g) = g times.o g$. Signatures live here: $S(gamma) in G(V)$.],
+)
+
+If $p in L(V)$ then $exp(p) in G(V)$, since $Delta(e^p) = e^(p times.o 1 + 1 times.o p) = e^p times.o e^p$.
+
+Infinitesimally along a path,
+$ frac(d S_t, d t) = dot(gamma)(t) S_t , quad S_0 = 1 , $
+with $dot(gamma)(t) in V subset L(V)$ primitive. So $d log S = dot(gamma)$ and $S_t = exp(integral dot(gamma))$ along the path.
+
+=== Polynomials vs signatures
+
+Polynomials $1, x, x^2, dots$ are functions of a number $x$.
+
+Signature levels $1, S^i, S^(i, j), dots$ are functions of a path.
+
+The shuffle product makes products of signature functionals into linear combinations of higher signature levels — so non-linear functions of low-order terms become linear in higher terms.
+
 === Log signature
+
+The log-signature $log S(gamma) in L(V)$ lies in the free Lie algebra — a linear subspace of $overline(T(V))$ without the redundancy of $G(V)$.
+
+$ log S(gamma) = sum_(k=1)^infinity frac((-1)^(k+1), k) (S(gamma) - 1)^(times.o k) . $
+
+For a straight-line path, $S(gamma) = exp(sum_i v_i z_i)$, so $log S(gamma) = sum_i v_i z_i$.
+
+Lyndon words (or a Hall basis) give a minimal set of coordinates for $L(V)$. Generators of the shuffle algebra pair with a basis of the Lie algebra.
+
+Time reversal: $S(gamma^(-1)) = S(gamma)^(-1)$ in the shuffle group; finding the inverse is like inverting a power series under the shuffle product.
+
+=== Expected signatures and moments
+
+For a random path $gamma$, the #underline("expected signature") is
+$ bb(E)[S(gamma)] = sum_I bb(E)[S^I(gamma)] X_I . $
+
+Component-wise, $bb(E)[S^I(gamma)]$ is a real number for each multi-index $I$.
+
+This is the path analogue of moments: for a real random variable, $bb(E)[X^k]$ encodes the distribution; for a stochastic process, the expected signature encodes the law of the path (under standard regularity). Linear functionals $ell(S) = chevron.l ell, S chevron.r$ on signatures play the role of moment functionals.
+
+=== Stone–Weierstrass and approximation
+
+The signature levels $S^I(gamma)$, together with the shuffle product, span an algebra of functions on path space (after thin homotopy and fixing a truncation depth).
+
+By Stone–Weierstrass, this algebra is dense among continuous functions on a compact set of paths: any continuous path functional can be approximated by polynomials in signature coordinates — just as ordinary polynomials approximate continuous functions on $[a,b]$ via classical Stone–Weierstrass.
+
+So signatures give a concrete, computable basis for learning functions of paths, in the same spirit as using moments to approximate distributions.
