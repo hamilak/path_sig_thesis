@@ -1,6 +1,6 @@
 import pandas as pd
 from subprocess import call
-import pyDOE
+import pydoe as pyDOE
 from joblib import Parallel, delayed
 import numpy as np
 import os

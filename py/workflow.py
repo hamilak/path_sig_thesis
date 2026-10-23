@@ -1,7 +1,6 @@
-import py.cross_validation as cv
-import py.latin_hypercube_simulator as lhs
-import py.helper as h
-
+import cross_validation as cv
+import latin_hypercube_simulator as lhs
+import helper as h
 
 
 f_root = "./data/backup-01-14"
@@ -24,7 +23,7 @@ for i, fds in enumerate(dataset):
 
     for ui in [0, 1]:
         if not (ui == 0 and i > 0):
-            cv.run_cross_validation(use_incidence=ui, folder=f,
+            cv.run_cross_validation(folder=f,
                                      aggregation_period=4)
     #         ct.run_classifier_training(use_incidence=ui, use_cross_val=True,
     #                                    calculate_ews=True,
