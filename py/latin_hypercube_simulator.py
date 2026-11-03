@@ -5,6 +5,63 @@ from joblib import Parallel, delayed
 import numpy as np
 import os
 
+def simulator_args(folder, use_pertussis=False):
+    p = {"folder": folder,
+         "rn": "epi_data",
+         "N_i": 1e6,
+         "N_f": 1e6,
+         "N_rs": 10,
+         "N_rd": 10,
+         "v_i": 0.0,
+         "v_f": 0.0,
+         "v_rs": 10,
+         "v_rd": 10,
+         "R0_i": 0.5,
+         "R0_f": 0.5,
+         "R0_rs": 10,
+         "R0_rd": 10.,
+         "eta_i": 1 / 7,
+         "eta_f": 1. / 7,
+         "eta_rs": 10,
+         "eta_rd": 10.,
+         "rp_i": 0.1,
+         "rp_f": 0.1,
+         "rp_rs": 10,
+         "rp_rd": 10,
+         "ts": 7,
+         "force": "none",
+         "T": 20,
+         "runs": 1,
+         "rho": 0.0769,  # mumps
+         "gamma": 0.1667,  # mumps
+         "sa": 0.3,
+         "rdis": 100,
+         "seed": 1,
+         # OU parameters:
+         "R0_ramp": "bb",  # options: linear, fixed, bb or ou
+         "bb_a": 1,
+         "bb_v": 0.00001,
+         "ou_d": 0.01,
+         "ou_v": 0.00001,
+         "ou_l": 0,
+         "ou_u": 1}
+
+    if use_pertussis:
+        #  pertussis Rohani, P, Zhong, X, & King, A. A. (2010) Science
+        p["rho"] = 0.125
+        p["gamma"] = 0.0667
+    return p
+
+def lhs_space():
+    """
+    Set up parameter space for latin hypercube sampling
+    :return:
+    """
+    return {"N_i": (5e4, 5.0e6),
+            "eta_i": (1/30, 1),
+            "rp_i": (0.01, 0.5),
+            "R0_i": (0.1, 0.9),
+            "bb_a": (1, 5)}
 
 def do_lhs_simulations(default_params, v_params,
                        simulator="./SEIR-Simulator-0.2.5/seir_simulator_gamma",

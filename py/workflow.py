@@ -10,11 +10,11 @@ include_covariates = [False, False, False, True]
 seeds = [8010, 6424, 4512, 7656]
 
 
-lhs_space = h.lhs_space()
+lhs_space = lhs.lhs_space()
 
 for i, fds in enumerate(dataset):
     f = f_root + fds
-    lhs.do_lhs_simulations(h.simulator_args(folder=f), lhs_space,
+    lhs.do_lhs_simulations(lhs.simulator_args(folder=f), lhs_space,
                            simulator="./SEIR-Simulator-0.2.5/"
                                      "seir_simulator_gamma",
                            include_covariates=include_covariates[i],
