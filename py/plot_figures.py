@@ -28,20 +28,27 @@ STYLE = {
 }
 
 
+
 def _style_axis(ax, offset=6, trim=True):
-    """Remove top/right borders, pull the axes away from the data, trim spines to the ticks."""
+    """Remove top/right borders and style the axes."""
+
     ax.spines["top"].set_visible(False)
     ax.spines["right"].set_visible(False)
+
     ax.spines["left"].set_position(("outward", offset))
     ax.spines["bottom"].set_position(("outward", offset))
 
     if trim:
-        for axis, spine, lim in ((ax.xaxis, "bottom", ax.get_xlim()),
-                                 (ax.yaxis, "left", ax.get_ylim())):
-            lo, hi = min(lim), max(lim)
-            ticks = [t for t in axis.get_majorticklocs() if lo - 1e-9 <= t <= hi + 1e-9]
-            if len(ticks) >= 2:
-                ax.spines[spine].set_bounds(ticks[0], ticks[-1])
+        xlim = ax.get_xlim()
+        ylim = ax.get_ylim()
+
+        ax.spines["bottom"].set_bounds(
+            min(xlim), max(xlim)
+        )
+
+        ax.spines["left"].set_bounds(
+            min(ylim), max(ylim)
+        )
 
 
 def _panel_label(ax, text):
@@ -95,7 +102,7 @@ def plot_time_series(x, y, columns=None, kind="line", color=None, lwd=1.0,
                      legend=True, save=False, show=False, figsize=None,
                      window=None, n_panels=1, separate=False, ncols=1,
                      xtick_step=None, max_xticks=6,
-                     bins=50, alpha=None, s=8):
+                     bins=50, alpha=None, s=8, threshold=None):
     """
     Plot any data in any style, in a clean journal-figure look.
 
@@ -204,13 +211,25 @@ def plot_time_series(x, y, columns=None, kind="line", color=None, lwd=1.0,
                         ax.bar(xi, yi, width=bar_width, color=clr, label=c,
                                alpha=alpha if alpha is not None else 0.9)
 
+                if threshold is not None:
+                    ax.axhline(
+                        y=threshold,
+                        color="black",
+                        linestyle=":",
+                        linewidth=1.2,
+                        label=f"Threshold = {threshold}"
+                    )
+
                 ax.set_xlim(xlim if xlim else (lo, hi))
                 if ylim:
                     ax.set_ylim(ylim)
                 _set_ticks(ax, xtick_step, max_xticks)
 
-            if legend and len(pcols) > 1 and kind != "box":
-                ax.legend(loc="upper right")
+            if legend and kind != "box":
+                handles, labels = ax.get_legend_handles_labels()
+
+                if handles:
+                    ax.legend(loc="upper right")
             if label:
                 _panel_label(ax, label)
             if ylabel:
@@ -238,31 +257,47 @@ def plot_time_series(x, y, columns=None, kind="line", color=None, lwd=1.0,
 
 if __name__ == "__main__":
     # Example
-    data = pd.read_csv("data/backup-01-14/signature_data_depth_2_w_52.csv")
-    y_cols = ["signature_0", "signature_1", "signature_2",
-              "signature_3", "signature_4", "signature_5"]
+    data = pd.read_csv(
+        "experiments/lr_4_5_splits_predictions.csv"
+    )
 
-    # The file has many simulations stacked; plot one at a time over time
-    one = data[data["model"] == 0]
-    x = one["Time"]
+    y_cols = ["D_t"]
+
+    one = data[data["model"] == 49]
+
+    x = one["time"]
     y = one[y_cols]
 
+    plot_time_series(
+        x=x,
+        y=y,
+        kind="line",
+        threshold=0.5,
+        xlabel="Time",
+        ylabel="D_t",
+        title="D_t across model 49",
+        lwd=0.8,
+        figsize=(8, 4),
+        show=True,
+        save="experiments/plot_D_t_for_49.png"
+    )
+
     # One series, styled like the reference figure
-    plot_time_series(x, one["signature_1"], kind="line", title="a) signature_1",
-                     xlabel="Time", ylabel="Value", show=True)
+    # plot_time_series(x, one["signature_1"], kind="line", title="a) signature_1",
+    #                  xlabel="Time", ylabel="Value", show=True)
 
-    # Every column in its own labelled panel: a) signature_0, b) signature_1, ...
-    plot_time_series(x, y, kind="line", separate=True, ncols=2,
-                     xlabel="Time", ylabel="Value", show=True)
+    # # Every column in its own labelled panel: a) signature_0, b) signature_1, ...
+    # plot_time_series(x, y, kind="line", separate=True, ncols=2,
+    #                  xlabel="Time", ylabel="Value", show=True)
 
-    # A tick every 500 days
-    plot_time_series(x, y, kind="line", xtick_step=500,
-                     title="a)", xlabel="Time", show=True)
+    # # A tick every 500 days
+    # plot_time_series(x, y, kind="line", xtick_step=500,
+    #                  title="a)", xlabel="Time", show=True)
 
-    # Same style for the other kinds
-    plot_time_series(x, y, kind="scatter", window=(0, 2000), xlabel="Time", show=True)
+    # # Same style for the other kinds
+    # plot_time_series(x, y, kind="scatter", window=(0, 2000), xlabel="Time", show=True)
 
-    # Distributions can use all simulations together
-    plot_time_series(None, data[y_cols], kind="hist", separate=True, ncols=2,
-                     xlabel="Value", show=True)
-    plot_time_series(None, data[y_cols], kind="box", title="a) Box plot", show=True)
+    # # Distributions can use all simulations together
+    # plot_time_series(None, data[y_cols], kind="hist", separate=True, ncols=2,
+    #                  xlabel="Value", show=True)
+    # plot_time_series(None, data[y_cols], kind="box", title="a) Box plot", show=True)

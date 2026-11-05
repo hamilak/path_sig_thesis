@@ -61,8 +61,13 @@ def process_simulations(
                     t=window_time,
                     depth=depth,
                     transform=transform,
-                    as_series=True
+                    as_series=True,
+                    # log=True
                 )
+
+            signature_dict = signature.to_dict()
+
+            # signature_dict["levy_area"] = (signature_dict["S12"] - signature_dict["S21"]) / 2
 
             row = {
                 "model": run_model[1],
@@ -72,11 +77,11 @@ def process_simulations(
                 "window_end": window_time[-1],
                 "r0_range": r0_range,
                 "R0": mean_r0,
-                "label": 1 if is_test == 1 else 0,
+                "label": "E" if is_test == 1 else "N",
                 "raw_sig": signature.to_numpy(),
             }
 
-            row.update(signature.to_dict())
+            row.update(signature_dict)
             results.append(row)
 
     df_results = pd.DataFrame(results)
@@ -123,17 +128,53 @@ def normalize_results(df, columns, method="zscore"):
             df[col] = np.log1p(df[col])
     return df
 
-if __name__ == "__main__":
-    # Example
-    data = pd.read_csv("data/backup-01-14/data_0.csv")
-    signature_df = process_simulations(
-        data,
-        depth=2,
-        window_size=50,
-        step_size=1,
-        time_column="time",
-        transform="time",
-    )
-    print(signature_df.head(5))
-    print(signature_df.tail(5))
-    print("Feature dataset shape:", signature_df.shape)
+def run_sig(folder, depth=4, lead_lag_time=False, aggregation_period=4):
+
+    # Read in parameters:
+    params_df = pd.read_csv(folder+"/simulation_parameters.csv")
+    n_models = params_df.shape[0]
+
+    # Read in time series
+    df = pd.concat(
+        [pd.read_csv(folder+"/data_" + str(i) + ".csv")
+         .assign(model=i).assign(is_test=int(params_df.loc[i, "R0_f"] == 1.0))
+         for i in params_df.index.values])
+    print("Read in files: ok")
+    print("5 rows of combined data:", df.head(5))
+    print("total rows of combined data:", df.shape[0], df.shape)
+
+    w_str = [52] #, 104, 156, 208, 260, 312]
+    
+    for w in w_str:
+        sig_data = process_simulations(
+            df,
+            depth=depth if not lead_lag_time else depth+1,
+            window_size=w,
+            step_size=1,
+            time_column="time",
+            transform="time",
+        )
+        sig_data.to_csv(
+            folder + "/signature_data_depth_{}_w_{}.csv".format(
+                depth,
+                w
+            ),
+            index=False
+            )
+    return "Done calculating signatures for folder: {}".format(folder)
+
+#run_sig(folder=f_root, depth=2)
+
+f_root = "./data/backup-01-14"
+
+dataset = ["", "-concave", "-convex", "-covar"]
+depth = 2
+for suffix in dataset:
+
+    folder = f_root + suffix
+
+    print(f"\nExtracting signatures from {folder}")
+
+    run_sig(folder=folder, depth=depth)
+
+    
