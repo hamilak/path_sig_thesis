@@ -1,6 +1,9 @@
 SEIR-Simulator-0.2.5/seir_simulator_gamma
 **/.DS_Store
-
+data/**
+figures/**
+experiments/**
+results/**
 venv/
 __pycache__/
 .vscode/

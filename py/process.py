@@ -1,180 +1,166 @@
 import pandas as pd
 import path_signatures as ps
-import chen as cs
-import numpy as np
+import time
+import os
+import plot_figures as pf
+import matplotlib.pyplot as plt
 
 def rolling_window(data, window_size, step_size=1):
-    """Generate rolling windows from the data."""
-
+    # Generate rolling windows from the data.
+    # data is some sort of array (maybe 2d array if the time series is augmented)
     if window_size < 2 or window_size > len(data):
         raise ValueError("Invalid window size.")
-
     if step_size < 1:
         raise ValueError("Step size must be positive.")
-
+    
     for start in range(0, len(data) - window_size + 1, step_size):
         end = start + window_size
         yield start, end, data[start:end]
 
+def visualize(folder, sim_id):
+    # given a simulation id, plot the time-series
+    data = pd.read_csv(folder + "/data_" + str(sim_id) + ".csv")
+    x = data["I"].to_numpy()
+    t = data["time"].to_numpy()
+    r = data["R0"].to_numpy()
 
-def process_simulations(
+    print("Shape:", data.shape)
+    print("Columns:", data.columns.tolist())
+    print("Nulls:\n", data[["time", "I", "R0"]].isna().sum())
+    fig, ax = plt.subplots(2, 1, figsize=(8, 6), sharex=True)
+    ax[0].plot(t, x, linewidth=2)
+    ax[0].set_ylabel("I")
+    ax[0].set_title("Infected and R0 over time")
+    ax[0].grid(True)
+    ax[1].plot(t, r, linewidth=2)
+    ax[1].set_xlabel("Time")
+    ax[1].set_ylabel("R0")
+    ax[1].grid(True)
+    fig.tight_layout()
+    out_path = os.path.join("./", f"plot_{sim_id}.png")
+    fig.savefig(out_path, dpi=150)
+    plt.close(fig)
+
+    print("Saved to:", os.path.abspath(out_path))
+    print("Size (bytes):", os.path.getsize(out_path))
+
+def extract_signature(
     data,
     depth=2,
     window_size=50,
     step_size=1,
-    time_column="time",
     transform="time",
 ):
-    """Calculate rolling signatures for all trajectories."""
+    # Calculate rolling signatures for all trajectories.
 
+    start_time = time.time()
     results = []
 
-    print(f"processing data with shape {data}")
+    # Don't print the entire dataframe
+    print(f"Processing data with shape: {data.shape}", )
 
     for sc in data.groupby(["run", "model"], sort=False):
         run_model = sc[0]
-        trajectory = sc[1]
+        trajectory = sc[1] # the dataframe for each model
 
+        # get the time series data for the signature calculation
+        # is_test => 1 = emerging, 0 = non-emerging
         x = trajectory[["I"]].to_numpy()
-        t = trajectory[time_column].to_numpy()
+        t = trajectory["time"].to_numpy()
         r0 = trajectory["R0"].to_numpy()
         is_test = trajectory["is_test"].iloc[0]
 
-        for start, end, window in rolling_window(
-            x, window_size, step_size
-        ):
+        for start, end, window in rolling_window(x, window_size, step_size):
             window_time = t[start:end]
             window_r0 = r0[start:end]
-            r0_range = [float(window_r0[0]), float(window_r0[-1])]
             mean_r0 = window_r0.mean()
 
-            # augmented = ps.augment(window, t=window_time, transform=transform)
-            # sig = cs.rolling_sig(
-            #     augmented,
-            #     depth=depth,
-            #     window_size=window_size,
-            #     stride=step_size,
-            # )
-
             signature = ps.calculate_signature(
-                    window,
-                    t=window_time,
-                    depth=depth,
-                    transform=transform,
-                    as_series=True,
-                    # log=True
-                )
-
+                window,
+                t=window_time,
+                depth=depth,
+                transform=transform,
+                as_series=True,
+            )
             signature_dict = signature.to_dict()
-
-            # signature_dict["levy_area"] = (signature_dict["S12"] - signature_dict["S21"]) / 2
-
+            # construct the row 
             row = {
                 "model": run_model[1],
-                "run": run_model[0],
                 "time": window_time[-1],
                 "window_start": window_time[0],
                 "window_end": window_time[-1],
-                "r0_range": r0_range,
                 "R0": mean_r0,
                 "label": "E" if is_test == 1 else "N",
-                "raw_sig": signature.to_numpy(),
             }
+            row.update(signature_dict) # append the signature dict
+            results.append(row) # append to array of dictionaries
 
-            row.update(signature_dict)
-            results.append(row)
-
+        print(f"Finished model {run_model[1]} with {len(trajectory)} rows.")
     df_results = pd.DataFrame(results)
-    metadata_cols = {
-        "model",
-        "run",
-        "time",
-        "window_start",
-        "window_end",
-        "r0_range",
-        "R0",
-        "label",
-        "raw_sig",
-    }
-    sig_cols = [c for c in df_results.columns if c not in metadata_cols]
-    df_results = normalize_results(
-        df_results, columns=sig_cols
-    )
+    return df_results 
 
-    return df_results
+def process_simulations(
+    folder,
+    depth=4,
+    transform="time",
+    window_size=50,
+    aggregation_period=4,
+    chunk_size=25
+):
+    print(f"Starting signature extraction for {folder}")
 
+    # read simulation parameters, file should've been generated by LHS sampling
+    params_df = pd.read_csv(folder + "/simulation_parameters.csv")
 
-def normalize_results(df, columns, method="zscore"):
-    """Normalize columns in the DataFrame."""
-    if method == "zscore":
-        for col in columns:
-            std = df[col].std()
-            if std > 0:
-                df[col] = (df[col] - df[col].mean()) / std
-            else:
-                df[col] = 0.0
-
-    elif method == "minmax":
-        for col in columns:
-            min_val = df[col].min()
-            max_val = df[col].max()
-            diff = max_val - min_val
-            if diff > 0:
-                df[col] = (df[col] - min_val) / diff
-            else:
-                df[col] = 0.0
-    elif method == "logscale":
-        for col in columns:
-            df[col] = np.log1p(df[col])
-    return df
-
-def run_sig(folder, depth=4, lead_lag_time=False, aggregation_period=4):
-
-    # Read in parameters:
-    params_df = pd.read_csv(folder+"/simulation_parameters.csv")
-    n_models = params_df.shape[0]
-
-    # Read in time series
-    df = pd.concat(
-        [pd.read_csv(folder+"/data_" + str(i) + ".csv")
-         .assign(model=i).assign(is_test=int(params_df.loc[i, "R0_f"] == 1.0))
-         for i in params_df.index.values])
-    print("Read in files: ok")
-    print("5 rows of combined data:", df.head(5))
-    print("total rows of combined data:", df.shape[0], df.shape)
-
-    w_str = [52] #, 104, 156, 208, 260, 312]
+    # for each simulation, we have a set of parameters generated by LHS, 
+    model_ids = params_df.index.to_list()
+    # total_models = len(model_ids)
+    total_models = 50
     
-    for w in w_str:
-        sig_data = process_simulations(
+    output_file = folder + "/sig_{}_depth_{}_w_{}.csv".format(transform, depth, window_size)
+    if os.path.exists(output_file): # Remove previous output so that we start fresh
+        os.remove(output_file) 
+
+    # process simulation files in chunks
+    for start in range(0, total_models, chunk_size):
+        chunk_ids = model_ids[start:start + chunk_size]
+        print(f"\nProcessing simulations {start + 1} to {start + len(chunk_ids)} of {total_models}",)
+
+        # read only the current chunk of complete simulation files
+        chunk_data = []
+
+        # simdf = pf.pd.read_csv("../data/backup-01-14-convex/data_0.csv")
+        for i in chunk_ids:
+            # read SEIR simulation from the folder
+            simulation = pd.read_csv(folder + "/data_" + str(i) + ".csv")
+
+            # TODO: maybe also remove the run column, not needed
+            # add column for model id and is_test flag
+            # is_test => 1 = emerging, 0 = non-emerging
+            simulation["model"] = i
+            simulation["is_test"] = int(params_df.loc[i, "R0_f"] == 1.0)
+
+            chunk_data.append(simulation) # chunk_data is an array of dataframes
+            
+        # Combine this chunk before calculating signatures
+        df = pd.concat(chunk_data, ignore_index=True)
+        print(f"Combined df shape (chunk_size x time, simulation columns): {df.shape}")
+
+        del chunk_data
+    
+        # calculate signatures
+        sig_data = extract_signature(
             df,
-            depth=depth if not lead_lag_time else depth+1,
-            window_size=w,
+            depth=depth,
+            window_size=window_size,
             step_size=1,
-            time_column="time",
-            transform="time",
+            transform=transform
         )
-        sig_data.to_csv(
-            folder + "/signature_data_depth_{}_w_{}.csv".format(
-                depth,
-                w
-            ),
-            index=False
-            )
-    return "Done calculating signatures for folder: {}".format(folder)
+    
+        # save signatures to final CSV, append to write all the chunks without overwriting
+        sig_data.to_csv(output_file, mode="a", header=(start == 0), index=False)
+        print(f"Saved signatures for simulations {start + 1} to {start + len(chunk_ids)}")
 
-#run_sig(folder=f_root, depth=2)
-
-f_root = "./data/backup-01-14"
-
-dataset = ["", "-concave", "-convex", "-covar"]
-depth = 2
-for suffix in dataset:
-
-    folder = f_root + suffix
-
-    print(f"\nExtracting signatures from {folder}")
-
-    run_sig(folder=folder, depth=depth)
-
+    print(f"\nDone calculating signatures for folder: {folder}")
+    print(f"Saved to: {output_file}")
     

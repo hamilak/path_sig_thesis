@@ -2,6 +2,7 @@ import numpy as np
 import pandas as pd
 import matplotlib.pyplot as plt
 from matplotlib.ticker import MultipleLocator, MaxNLocator
+from pathlib import Path
 
 # ---------------------------------------------------------------------------
 # Style
@@ -251,53 +252,364 @@ def plot_time_series(x, y, columns=None, kind="line", color=None, lwd=1.0,
         fig.savefig(save, dpi=300, bbox_inches="tight")
         print("Saved {}".format(save))
     if show:
+        print("Showing figure...")
         plt.show()
     return fig
 
 
+def _draw_auc_panel(
+    ax,
+    data,
+    panel_label,
+    color,
+    series_label,
+    threshold=0.7,
+    xtick_step=500,
+    ytick_step=0.1,
+    ylim=(0.1, 1.0),
+):
+    x = data["time"]
+    y = data["pooled_auc"]
+
+    ax.plot(x, y, color=color, linewidth=1.2, label=series_label)
+
+    above = y > threshold
+    if above.any():
+        first_idx = np.flatnonzero(above.to_numpy())[0]
+        crossing_time = x.iloc[first_idx]
+        ax.axvline(
+            x=crossing_time,
+            color=color,
+            linestyle=":",
+            linewidth=1.1,
+            label=f"AUC > {threshold} at t = {crossing_time}",
+        )
+
+    ax.axhline(
+        y=0.5,
+        color="black",
+        linestyle="--",
+        linewidth=1.1,
+        label="Baseline = 0.5",
+    )
+
+    _panel_label(ax, panel_label)
+    ax.set_xlabel("Time")
+    ax.set_ylabel("AUC")
+
+    if ylim is not None:
+        ax.set_ylim(ylim)
+    if xtick_step is not None:
+        ax.xaxis.set_major_locator(MultipleLocator(xtick_step))
+    if ytick_step is not None:
+        ax.yaxis.set_major_locator(MultipleLocator(ytick_step))
+
+    ax.legend(loc="best")
+    _style_axis(ax)
+
+
+def plot_auc(
+    folder="./experiments",
+    figures_folder="./figures",
+    depth=4,
+    window_sizes=None,
+    xtick_step=500,
+    ytick_step=0.1,
+    ylim=(0.1, 1.0),
+    threshold=0.7,
+):
+    folder = Path(folder)
+    figures_folder = Path(figures_folder)
+    figures_folder.mkdir(parents=True, exist_ok=True)
+
+    if window_sizes is None:
+        raise ValueError("window_sizes must be provided")
+
+    dataset_info = {
+        "normal": ("Normal", "#E8185D"),
+        "concave": ("Concave", "#2C6FB7"),
+        "convex": ("Convex", "#F2A007"),
+        "covar": ("Covariates", "#2E9E63"),
+    }
+    letters = "abcdefghijklmnopqrstuvwxyz"
+
+    auc_files = list(folder.glob("*_auc_by_time.csv"))
+    by_window = {}
+
+    for file in auc_files:
+        name = file.stem.replace("_auc_by_time", "")
+        dataset_name = next(
+            (key for key in ["concave", "convex", "covar"] if f"-{key}" in name),
+            "normal",
+        )
+        for window_size in window_sizes:
+            if name.endswith(f"_w{window_size}"):
+                by_window.setdefault(window_size, {})[dataset_name] = pd.read_csv(file)
+                break
+
+    # 1. One figure per window (4 panels = 4 data types)
+    for window_size in window_sizes:
+        datasets = by_window.get(window_size, {})
+        if not datasets:
+            print(f"No AUC data found for window {window_size}")
+            continue
+
+        with plt.rc_context(STYLE):
+            fig, axes = plt.subplots(2, 2, figsize=(10, 6))
+            axes = axes.ravel()
+
+            for idx, (ax, (dataset_name, (label, color))) in enumerate(
+                zip(axes, dataset_info.items())
+            ):
+                if dataset_name not in datasets:
+                    print(f"Warning: {label} missing for window {window_size}")
+                    ax.set_visible(False)
+                    continue
+
+                _draw_auc_panel(
+                    ax=ax,
+                    data=datasets[dataset_name],
+                    panel_label=f"{letters[idx]}) {label}",
+                    color=color,
+                    series_label=label,
+                    threshold=threshold,
+                    xtick_step=xtick_step,
+                    ytick_step=ytick_step,
+                    ylim=ylim,
+                )
+
+            fig.suptitle(
+                f"AUC over time (window = {window_size})",
+                x=0.02,
+                ha="left",
+                fontsize=11,
+            )
+            fig.tight_layout()
+
+            save_name = figures_folder / f"fig_{depth}_w{window_size}_auc.png"
+            fig.savefig(save_name, dpi=300, bbox_inches="tight")
+            print(f"Saved: {save_name}")
+            plt.close(fig)
+
+    # 2. One figure per data type (panels = all window sizes)
+    n_win = len(window_sizes)
+    ncols = 2 if n_win > 1 else 1
+    nrows = int(np.ceil(n_win / ncols))
+    win_figsize = (5.0 * ncols, 3.0 * nrows + 0.4)
+
+    for dataset_name, (label, color) in dataset_info.items():
+        available_windows = [
+            w for w in window_sizes if dataset_name in by_window.get(w, {})
+        ]
+        if not available_windows:
+            print(f"No AUC data found for dataset {label}")
+            continue
+
+        with plt.rc_context(STYLE):
+            fig, axes = plt.subplots(nrows, ncols, figsize=win_figsize, squeeze=False)
+            axes = axes.ravel()
+
+            for idx, (ax, window_size) in enumerate(zip(axes, window_sizes)):
+                if dataset_name not in by_window.get(window_size, {}):
+                    print(f"Warning: window {window_size} missing for {label}")
+                    ax.set_visible(False)
+                    continue
+
+                _draw_auc_panel(
+                    ax=ax,
+                    data=by_window[window_size][dataset_name],
+                    panel_label=f"{letters[idx]}) Window = {window_size}",
+                    color=color,
+                    series_label=f"w = {window_size}",
+                    threshold=threshold,
+                    xtick_step=xtick_step,
+                    ytick_step=ytick_step,
+                    ylim=ylim,
+                )
+
+            for ax in axes[n_win:]:
+                ax.set_visible(False)
+
+            fig.suptitle(
+                f"AUC over time ({label})",
+                x=0.02,
+                ha="left",
+                fontsize=11,
+            )
+            fig.tight_layout()
+
+            save_name = figures_folder / f"fig_{depth}_{dataset_name}_auc.png"
+            fig.savefig(save_name, dpi=300, bbox_inches="tight")
+            print(f"Saved: {save_name}")
+            plt.close(fig)
+
+    print("All AUC figures saved.")
+
+def plot_auc_by_time(
+    x,
+    pooled_auc,
+    # mean_auc,
+    xlabel="Time",
+    ylabel="AUC",
+    title=None,
+    baseline=0.5,
+    threshold=0.7,
+    lwd=1.2,
+    xlim=None,
+    ylim=(0, 1),
+    figsize=(8, 4),
+    xtick_step=500,
+    save=False,
+    show=False,
+):
+    with plt.rc_context(STYLE):
+
+        fig, ax = plt.subplots(figsize=figsize)
+
+        # Pooled AUC
+        ax.plot(
+            x,
+            pooled_auc,
+            color="#2C6FB7",
+            linewidth=lwd,
+            label="Pooled AUC"
+        )
+
+        # # Mean AUC
+        # ax.plot(
+        #     x,
+        #     mean_auc,
+        #     color="#E67E22",
+        #     linewidth=lwd,
+        #     label="Mean AUC"
+        # )
+
+        # Baseline
+        ax.axhline(
+            y=baseline,
+            color="#E8185D",
+            linestyle="--",
+            linewidth=1.1,
+            label=f"Baseline = {baseline}"
+        )
+
+        # First pooled AUC crossing
+        above_pooled = pooled_auc > threshold
+
+        if above_pooled.any():
+            first_idx = np.argmax(above_pooled.to_numpy())
+            crossing_time = x.iloc[first_idx]
+
+            ax.axvline(
+                x=crossing_time,
+                color="#2C6FB7",
+                linestyle=":",
+                linewidth=1.2,
+                label=f"Pooled AUC > {threshold}: {crossing_time}"
+            )
+
+        # # First mean AUC crossing
+        # above_mean = mean_auc > threshold
+
+        # if above_mean.any():
+        #     first_idx = np.argmax(above_mean.to_numpy())
+        #     crossing_time = x.iloc[first_idx]
+
+        #     ax.axvline(
+        #         x=crossing_time,
+        #         color="#E67E22",
+        #         linestyle=":",
+        #         linewidth=1.2,
+        #         label=f"Mean AUC > {threshold}: {crossing_time}"
+        #     )
+
+        ax.set_xlabel(xlabel)
+        ax.set_ylabel(ylabel)
+
+        if title:
+            _panel_label(ax, title)
+
+        if xlim:
+            ax.set_xlim(xlim)
+
+        if ylim:
+            ax.set_ylim(ylim)
+
+        _set_ticks(ax, xtick_step=xtick_step)
+
+        ax.legend(loc="best")
+
+        _style_axis(ax)
+
+        fig.tight_layout()
+
+        if save:
+            fig.savefig(save, dpi=300, bbox_inches="tight")
+            print(f"Saved {save}")
+
+        if show:
+            plt.show()
+
+        return fig
+
 if __name__ == "__main__":
     # Example
-    data = pd.read_csv(
-        "experiments/lr_4_5_splits_predictions.csv"
+    data_e = pd.read_csv(
+            "./data/backup-01-14/data_15.csv"
     )
+    data = pd.read_csv(
+            "./data/backup-01-14/data_7000.csv"
+        )
+    
+    print("read data")
+    print(data_e.head(5))
 
-    y_cols = ["D_t"]
+    y = data_e["I"].cumsum()
+    y_non_e = data["I"].cumsum()
 
-    one = data[data["model"] == 49]
-
-    x = one["time"]
-    y = one[y_cols]
+    print("plotting")
 
     plot_time_series(
-        x=x,
-        y=y,
+        x=data["time"],
+        y=y_non_e,
         kind="line",
-        threshold=0.5,
+        color="#E8185D",
         xlabel="Time",
-        ylabel="D_t",
-        title="D_t across model 49",
-        lwd=0.8,
-        figsize=(8, 4),
-        show=True,
-        save="experiments/plot_D_t_for_49.png"
+        ylabel="Incidence",
+        lwd=1.2,
+        save="non-emerging.png",
     )
 
-    # One series, styled like the reference figure
-    # plot_time_series(x, one["signature_1"], kind="line", title="a) signature_1",
-    #                  xlabel="Time", ylabel="Value", show=True)
+    plot_time_series(
+        x=data_e["time"],
+        y=y,
+        kind="line",
+        color="#2C6FB7",
+        xlabel="Time",
+        ylabel="Incidence",
+        lwd=1.2,
+        save="emerging.png", 
+    )
 
-    # # Every column in its own labelled panel: a) signature_0, b) signature_1, ...
-    # plot_time_series(x, y, kind="line", separate=True, ncols=2,
-    #                  xlabel="Time", ylabel="Value", show=True)
-
-    # # A tick every 500 days
-    # plot_time_series(x, y, kind="line", xtick_step=500,
-    #                  title="a)", xlabel="Time", show=True)
-
-    # # Same style for the other kinds
-    # plot_time_series(x, y, kind="scatter", window=(0, 2000), xlabel="Time", show=True)
-
-    # # Distributions can use all simulations together
-    # plot_time_series(None, data[y_cols], kind="hist", separate=True, ncols=2,
-    #                  xlabel="Value", show=True)
-    # plot_time_series(None, data[y_cols], kind="box", title="a) Box plot", show=True)
+    plot_time_series(
+            x=data["time"],
+            y=data["R0"],
+            kind="line",
+            color="#E8185D",
+            xlabel="Time",
+            ylabel="Incidence",
+            lwd=1.2,
+            ylim=(0, 1),
+            save="non-emergingR0.png",
+        )
+    
+    plot_time_series(
+        x=data_e["time"],
+        y=data_e["R0"],
+        kind="line",
+        color="#2C6FB7",
+        xlabel="Time",
+        ylabel="Incidence",
+        lwd=1.2,
+        save="emergingR0.png", 
+    )

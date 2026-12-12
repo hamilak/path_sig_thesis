@@ -6,6 +6,16 @@ Ensure the following tools are installed:
 - C++ compiler
 - pip
 
+
+## Workflow
+workflow.py 
+    -> run_datasets > simulate_dataset 
+    -> run_workflow  > extract_signatures, logistic_regression, plot_results
+
+    extract_signatures -> process_simulation -> calculate_signature (path_sig.py)
+    (looping over window sizes) -> (making chunks) -> 
+
+
 ## Installation and Setup
 
 ### 1. Create a Virtual Environment

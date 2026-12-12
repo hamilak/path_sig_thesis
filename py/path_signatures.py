@@ -149,40 +149,6 @@ def signature_labels(d, depth, log=False):
 
     return labels
 
-
-# ---------------------------------------------------------------------------
-# Signatures
-# ---------------------------------------------------------------------------
-
-# def calculate_signature(x, t=None, depth=2, lead_lag=None, transform="time",
-#                         log=False, verbose=False):
-#     """
-#     Signature (or log-signature) using iisignature.
-#
-#     x         : list, array, Series or DataFrame
-#     t         : time values (default 0..N-1)
-#     depth     : truncation level
-#     lead_lag  : True -> "lead_lag", False -> "time"
-#     transform : "none", "time", "lead_lag" or "time_lead_lag"
-#     log       : True -> log-signature instead of signature
-#     """
-#     if lead_lag is not None:
-#         transform = "lead_lag" if lead_lag else "time"
-#
-#     path = augment(x, t, transform)
-#
-#     if log:
-#         sig = isig.logsig(path, isig.prepare(path.shape[1], depth))
-#     else:
-#         sig = isig.sig(path, depth)
-#
-#     sig = np.asarray(sig, dtype=float).ravel()
-#     if verbose:
-#         print("{} of depth {} ({} terms): {}".format(
-#             "Log-signature" if log else "Signature", depth, len(sig), sig))
-#     return sig
-
-
 def calculate_signature(x, t=None, depth=2, lead_lag=None, transform="time",
                         log=False, verbose=False, as_series=False):
     """
@@ -225,28 +191,3 @@ def output_signature_csv(signature, filename):
     df = pd.DataFrame([signature])
     df.to_csv(filename, index=False)
     print("Saved {}".format(filename))
-
-
-# ---------------------------------------------------------------------------
-# Example
-# ---------------------------------------------------------------------------
-
-if __name__ == "__main__":
-
-    data = pd.read_csv("data/backup-01-14/data_0.csv")
-
-    # One series, time-augmented, depth 3
-    s = calculate_signature(data["I"], t=data["time"], depth=3, transform="time", as_series=True)
-    slog = calculate_signature(data["I"], t=data["time"], depth=3, transform="time", as_series=True, log=True)
-    print("S:", s)
-    print("Slog:", slog)
-
-    # Several columns together, lead-lag
-    s_ll = calculate_signature(data[["S", "I"]], depth=3,
-                               transform="lead_lag", as_series=True)
-    slog_ll = calculate_signature(data[["S", "I"]], depth=3,
-                                  transform="lead_lag", as_series=True, log=True)
-    print("S_ll:", s_ll)
-    print("Slog_ll:", slog_ll)
-
-    output_signature_csv(s, "out/signature_A.csv")

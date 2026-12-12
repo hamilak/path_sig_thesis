@@ -68,7 +68,7 @@ def do_lhs_simulations(default_params, v_params,
                        curvature=None, include_covariates=False,
                        n_samples=5000, random_seed=533, logscale=("N_i"),
                        inverse=("eta_i", "eta_f"), rand_int_max=1048576,
-                       num_cores=6):
+                       num_cores=1):
 
     # function for bb_a (brownian bridge curvature)
     def f(x, a, b):
