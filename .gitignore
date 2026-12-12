@@ -1,7 +1,6 @@
 SEIR-Simulator-0.2.5/seir_simulator_gamma
 SEIR-Simulator-0.2.5/seir_simulator
 **/.DS_Store
-data/**
 figures/**
 experiments/**
 results/**
