@@ -1,7 +1,7 @@
 CC=g++
 LIBS=-lgsl -lgslcblas -std=c++11
 
-
+all: seir_simulator seir_simulator_gamma
 
 seir_simulator: seir_simulator.cpp seir_parameters.h
 	@echo Compiling $<...

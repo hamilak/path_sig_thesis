@@ -7,8 +7,7 @@
 #include <ctime>  // time(NULL)
 #include <string> // string
 #include <array>
-
-
+#include <algorithm>
 
 /* Fixed SEIR model parameters */
 // Number of reaction channels:
@@ -103,11 +102,6 @@ struct Parameters{
     double R0_ou_var=0.00001;
     double R0_lower_limit=0;
     double R0_upper_limit=1;
-
-
-
-
-
 
 	// Set model parameters using argc and argv inputs
 	void set_model_parameters(int c, char **v){
@@ -354,22 +348,24 @@ struct Parameters{
             if(t < Tstart + R0_rs){
                 R0 = R0_i;
             }
-            else if(t > Tstart +R0_rs + R0_rd){
+            else if(t >= Tstart +R0_rs + R0_rd){
                 R0 = R0_f;
             }
             else{
-                R0 = beta_ts[int((t-R0_rs-Tstart)/dte)];
+                //R0 = beta_ts[int((t-R0_rs-Tstart)/dte)];
+				R0 = beta_ts[std::min<int>(int((t-R0_rs-Tstart)/dte), int(beta_ts.size())-1)];
             }
         }
         if(R0_ramp == 3){
             if(t < Tstart + R0_rs){
                 R0 = R0_i;
             }
-            else if(t > Tstart +R0_rs + R0_rd){
+            else if(t >= Tstart +R0_rs + R0_rd){
                 R0 = R0_i;
             }
             else{
-                R0 = beta_ts[int((t-R0_rs-Tstart)/dte)];
+                // R0 = beta_ts[int((t-R0_rs-Tstart)/dte)];
+				R0 = beta_ts[std::min<int>(int((t-R0_rs-Tstart)/dte), int(beta_ts.size())-1)];
             }
         }
 
