@@ -6,50 +6,99 @@ import numpy as np
 import os
 
 def simulator_args(folder, use_pertussis=False):
-    p = {"folder": folder,
-         "rn": "epi_data",
-         "N_i": 1e6,
-         "N_f": 1e6,
-         "N_rs": 10,
-         "N_rd": 10,
-         "v_i": 0.0,
-         "v_f": 0.0,
-         "v_rs": 10,
-         "v_rd": 10,
-         "R0_i": 0.5,
-         "R0_f": 0.5,
-         "R0_rs": 10,
-         "R0_rd": 10.,
-         "eta_i": 1 / 7,
-         "eta_f": 1. / 7,
-         "eta_rs": 10,
-         "eta_rd": 10.,
-         "rp_i": 0.1,
-         "rp_f": 0.1,
-         "rp_rs": 10,
-         "rp_rd": 10,
-         "ts": 7,
-         "force": "none",
-         "T": 20,
-         "runs": 1,
-         "rho": 0.0769,  # mumps
-         "gamma": 0.1667,  # mumps
-         "sa": 0.3,
-         "rdis": 100,
-         "seed": 1,
-         # OU parameters:
-         "R0_ramp": "bb",  # options: linear, fixed, bb or ou
-         "bb_a": 1,
-         "bb_v": 0.00001,
-         "ou_d": 0.01,
-         "ou_v": 0.00001,
-         "ou_l": 0,
-         "ou_u": 1}
+    """Default command-line arguments for seir_simulator_gamma.
+
+    Units: rates are per day; T, relax and every *_rs / *_rd are in YEARS
+    (the C++ multiplies them by 365); ts is in days.
+
+    Time-varying quantities: X in {N, v, R0, eta, rp} share one pattern:
+      X = X_i during the burn-in and for X_rs years after it,
+      then moves to X_f over the next X_rd years, then stays at X_f.
+      (Straight line for N, v, eta, rp; R0 follows R0_ramp below.)
+
+    [LHS] = overwritten per sample by this function.
+    """
+    p = {"folder": folder,       # output directory; file is <folder>/<rn>.csv
+         "rn": "epi_data",       # run name = output file name, without .csv [LHS: "data_<i>"]
+
+         # --- population size ---------------------------------------------
+         "N_i": 1e6,             # initial population: sets starting S/V and the birth rate [LHS]
+         "N_f": 1e6,             # population target after the ramp [LHS: = N_i]
+                                 #  only the birth rate ramps; the actual population
+                                 #  catches up over the ~75-year lifespan
+         "N_rs": 10,             # years after burn-in when the N ramp starts
+         "N_rd": 10,             # years the N ramp lasts
+
+         # --- vaccination --------------------------------------------------
+         "v_i": 0.0,             # initial uptake: fraction of births vaccinated 
+                                    # (also the starting fraction in V); 0 = no vaccination
+         "v_f": 0.0,             # uptake after the ramp
+         "v_rs": 10,             # years after burn-in when uptake starts changing
+         "v_rd": 10,             # years the uptake ramp lasts
+
+         # --- transmissibility ---------------------------------------------
+         "R0_i": 0.5,            # starting basic reproduction number (bb start / ou mean) [LHS]
+         "R0_f": 0.5,            # R0 at end of ramp for linear/bb; ignored by ou and fixed
+                                 #   [LHS: 1 for bb samples, = R0_i for ou samples]
+         "R0_rs": 10,            # years after burn-in that R0 is held at R0_i
+         "R0_rd": 10.,           # years the R0 path lasts; afterwards bb/linear -> R0_f, ou -> R0_i
+
+         # --- importation --------------------------------------------------
+         "eta_i": 1 / 7,         # imported infections per day (scaled by S/N) [LHS]
+         "eta_f": 1. / 7,        # importation after the ramp [LHS: = eta_i unless include_covariates]
+         "eta_rs": 10,           # years after burn-in when importation starts changing
+         "eta_rd": 10.,          # years the importation ramp lasts
+
+         # --- reporting ----------------------------------------------------
+         "rp_i": 0.1,            # reporting probability: mean fraction of cases reported [LHS]
+         "rp_f": 0.1,            # reporting after the ramp [LHS: = rp_i unless include_covariates]
+         "rp_rs": 10,            # years after burn-in when reporting starts changing
+         "rp_rd": 10,            # years the reporting ramp lasts
+
+         # --- output and timing --------------------------------------------
+         "ts": 7,                # days between output rows (7 = weekly); also the step size
+                                 #   of the bb/ou R0 path (one value per ts days)
+         "force": "none",        # seasonality multiplying R0: "none", "seasonal" (cosine,
+                                 #   amplitude sa), or "term" (UK school terms)
+         "T": 20,                # years written to file after the burn-in
+         "runs": 1,              # replicates per call, all in one CSV (run column); each one
+                                 #   repeats the burn-in and draws a new R0 path
+
+         # --- natural history ----------------------------------------------
+         "rho": 0.0769,          # mumps: E -> I rate per day = 1 / mean latent period (13 days)
+         "gamma": 0.1667,        # mumps: I -> R rate per day = 1 / mean infectious period (6 days)
+         "sa": 0.3,              # seasonal amplitude; only used when force="seasonal" (unused here)
+         "rdis": 100,            # reporting dispersion phi: reported ~ NegBin(mean = rp*cases,
+                                 #   var = mean + mean^2/phi); large phi = close to Poisson
+         "seed": 1,              # random seed [LHS: random per sample]
+
+         # --- R0 path parameters (bb and ou) -------------------------------
+         "R0_ramp": "bb",        # how R0 moves during the ramp window:
+                                 #   "fixed"  stays at R0_i (the C++ default)
+                                 #   "linear" straight line R0_i -> R0_f
+                                 #   "bb"     Brownian bridge R0_i -> R0_f (emerging class)
+                                 #   "ou"     Ornstein-Uhlenbeck noise around R0_i (null class)
+                                 #   [LHS: first half of samples bb, second half ou]
+         "bb_a": 1,              # bridge curvature kappa: <1 concave (rises early), 1 linear,
+                                 #   >1 convex (rises late) [LHS]
+         "bb_v": 0.00001,        # bridge noise variance per day (scaled by R0_f - R0_i)
+         "ou_d": 0.01,           # OU pull back toward R0_i, applied once per ts-day step,
+                                 #   so the per-day rate is ou_d/ts (Brett's paper: 0.01/day)
+         "ou_v": 0.00001,        # OU noise variance per day
+         "ou_l": 0,              # IGNORED: the C++ reads "R0_l" (lower bound on the R0 path;
+                                 #   bb/ou paths that leave [R0_l, R0_u] are redrawn). C++ default 0.
+         "ou_u": 1}              # IGNORED: the C++ reads "R0_u" (upper bound). C++ default 1.
+
+    # Not set here, so the C++ defaults apply:
+    #   "relax": 50          years of hidden burn-in before writing starts (not in the file)
+    #   "mu": 1/(75*365)     per-day birth and death rate (75-year lifespan)
+    #   "pd": 30             day of peak transmission when force="seasonal"
+    #   "tta": 0.3           term-time amplitude when force="term"
 
     if use_pertussis:
-        #  pertussis Rohani, P, Zhong, X, & King, A. A. (2010) Science
-        p["rho"] = 0.125
-        p["gamma"] = 0.0667
+        # pertussis: Rohani, P, Zhong, X, & King, A. A. (2010) Science
+        p["rho"] = 0.125     # 8-day mean latent period
+        p["gamma"] = 0.0667  # 15-day mean infectious period
     return p
 
 def lhs_space():

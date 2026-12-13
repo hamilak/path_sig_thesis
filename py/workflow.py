@@ -72,7 +72,7 @@ def simulate_dataset(i, n_samples):
     print(f"Simulation completed, saved in folder: {folder}")
 
 # create large datasets in parallel 
-def run_datasets(): 
+def create_datasets(): 
     # type of data set: ["", "-concave", "-convex", "-covar"]
     indices = range(len(dataset))
     if parallel:
