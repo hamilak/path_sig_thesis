@@ -36,6 +36,10 @@ int main(int argc, char **argv)
 
     std::string filename = par.folder + "/"+ par.run_name + ".csv";
     out.open(filename.c_str());
+    if (!out.is_open()) {
+        std::cerr << "Cannot open output file " << filename << std::endl;
+        return 1;
+    }
 
     // Output csv header
     out << "time" << "," << "S" << "," << "E" << ","  << "I" << ","
